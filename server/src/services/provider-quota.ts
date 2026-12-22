@@ -115,7 +115,10 @@ export function inferPoolForPlatform(platform: Platform, modelId?: string | null
   if (platform === 'typecast') return 'typecast::monthly-credit';
   if (platform === 'cartesia') return 'cartesia::monthly-credit';
   if (platform === 'silvr') return 'silvr::daily-free';
+  if (platform === 'replicavox') return 'replicavox::monthly-characters';
   if (platform === 'freetts') return 'freetts::monthly-characters';
+  if (platform === 'voidai') return 'voidai::daily-credits';
+  if (platform === 'meganova' || platform === 'munito') return platform + '::' + (normalizedModelId || 'unknown');
   if (platform === 'freeinference') return 'freeinference::daily-free';
   if (platform === 'freemodel') return 'freemodel::account-free';
   if (platform === 'apinex') return 'apinex::daily-free';
@@ -134,6 +137,7 @@ export function inferPoolForPlatform(platform: Platform, modelId?: string | null
   if (platform === 'septor') return 'septor::daily-free';
   if (platform === 'clod') return 'clod::daily-free';
   if (platform === 'speechify') return 'speechify::monthly-characters';
+  if (platform === 'roboflow') return 'roboflow::monthly-credits';
   if (platform === 'blaze') return 'blaze::daily-free';
   if (platform === 'lucidity') return 'lucidity::daily-free';
   if (platform === 'airforce') return 'airforce::daily-free';
@@ -187,7 +191,9 @@ export function inferPoolForPlatform(platform: Platform, modelId?: string | null
   if (platform === 'cheapllm') return 'cheapllm::account';
   // LLM.kiwi: one 20-requests/minute window per account across `auto` and `hrllm`.
   if (platform === 'llmkiwi') return 'llmkiwi::account';
-  // ModelScope: one 2000-requests/day quota across the whole account.
+  // ModelScope: one daily allowance across the whole account (magic-grain
+  // metering since 2026-08, about 125 requests/day; the router caps it at 100,
+  // DEFAULT_PROVIDER_DAILY_REQUEST_CAPS in ratelimit.ts).
   if (platform === 'modelscope') return 'modelscope::account';
   return normalizedModelId ? `${platform}::${normalizedModelId}` : `${platform}::account`;
 }
@@ -196,13 +202,13 @@ function isSharedPool(platform: Platform): boolean {
   if (platform === 'varosity') return true;
   if (platform === 'rime') return true;
   if (platform === 'typecast' || platform === 'cartesia' || platform === 'silvr') return true;
-  if (platform === 'freetts') return true;
+  if (platform === 'freetts' || platform === 'replicavox') return true;
   if (platform === 'freemodel') return true;
   if (platform === 'apinex') return true;
   if (platform === 'onomeo') return true;
   if (platform === 'iteracompute') return true;
   if (platform === 'aclide') return true;
-  if (platform === 'speka') return true;
+  if (platform === 'speka' || platform === 'roboflow') return true;
   if (platform === 'plugsky') return true;
   if (platform === 'inferbase' || platform === 'simplellm') return true;
   if (['electronhub', 'experiential', 'router9', 'septor', 'clod', 'speechify', 'blaze', 'lucidity', 'airforce', 'dreamprompting', 'waterfall', 'logfare'].includes(platform)) return true;
